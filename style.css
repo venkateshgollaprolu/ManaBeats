@@ -1357,3 +1357,101 @@ img {
     }
 
 }
+
+/* ================= JAVASCRIPT INTERACTION STYLES ================= */
+
+/* Selected mood */
+
+.mood-card.active {
+    background: rgba(139, 92, 246, 0.18);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.12);
+}
+
+
+/* Notification */
+
+.mana-notification {
+    position: fixed;
+    right: 24px;
+    bottom: 115px;
+    z-index: 2000;
+
+    max-width: min(360px, calc(100% - 40px));
+    padding: 14px 19px;
+
+    color: white;
+    background: #28253a;
+
+    border: 1px solid var(--secondary);
+    border-radius: 12px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+
+    transition: all 0.3s ease;
+}
+
+.mana-notification.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.mana-notification[data-type="error"] {
+    border-color: #ff5575;
+}
+
+
+/* Playlist delete button */
+
+.playlist-delete-btn {
+    margin-top: 9px;
+    padding: 5px 10px;
+
+    color: #ff7b91;
+    background: rgba(255, 92, 145, 0.1);
+
+    border: 1px solid rgba(255, 92, 145, 0.2);
+    border-radius: 7px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    transition: all 0.3s ease;
+}
+
+.playlist-delete-btn:hover {
+    color: white;
+    background: #d94368;
+}
+
+
+/* Song card image */
+
+.song-cover {
+    display: block;
+    object-fit: cover;
+}
+
+
+/* Player progress */
+
+.player-progress input {
+    height: 5px;
+    accent-color: var(--primary);
+}
+
+
+/* Small-screen notification position */
+
+@media (max-width: 768px) {
+    .mana-notification {
+        bottom: 125px;
+        right: 15px;
+    }
+}
