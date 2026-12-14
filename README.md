@@ -74,31 +74,6 @@ Discover music based on six moods:
 | Font Awesome | Interface icons |
 | Google Fonts | Typography |
 
-## 📸 Screenshots
-
-Add your actual application screenshots to the `screenshots/` folder using these filenames.
-
-### Homepage
-![ManaBeats Homepage](screenshots/Homepage.png)
-
-### Trending Songs
-![Trending Songs](screenshots/Trending.png)
-
-### Mood-Based Discovery
-![Mood Discovery](screenshots/Moods.png)
-
-### Movie Collections
-![Movie Collections](screenshots/Movies.png)
-
-### Favourites
-![Favourites](screenshots/Favourites.png)
-
-### Playlists
-![Playlists](screenshots/Playlists.png)
-
-### Mobile View
-![Mobile View](screenshots/Mobile_View.png)
-
 ## 📁 Project Structure
 
 ```text
@@ -108,15 +83,6 @@ ManaBeats/
 ├── style.css
 ├── script.js
 ├── songs.json
-│
-├── screenshots/
-│   ├── Homepage.png
-│   ├── Trending.png
-│   ├── Moods.png
-│   ├── Movies.png
-│   ├── Favourites.png
-│   ├── Playlists.png
-│   └── Mobile_View.png
 │
 └── README.md
 ```
@@ -214,7 +180,7 @@ Through this project, the following development concepts are demonstrated:
 
 ## 👨‍💻 Developer
 
-**Venky**
+**Venkatesh**
 
 BSc Computer Science Student | Web Development Learner
 
