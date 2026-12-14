@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Discover Telugu music with ManaBeats. Explore songs by mood, movies, singers and music directors.">
+
+    <meta name="theme-color" content="#101018">
+
+    <title>ManaBeats | Feel Every Beat</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="header">
+
+        <nav class="navbar container">
+
+            <a href="#home" class="logo">
+                <span class="logo-icon">
+                    <i class="fa-solid fa-music"></i>
+                </span>
+                Mana<span>Beats</span>
+            </a>
+
+            <div class="nav-links" id="navLinks">
+
+                <a href="#home" class="nav-link active">Home</a>
+
+                <a href="#moods" class="nav-link">Moods</a>
+
+                <a href="#trending" class="nav-link">Trending</a>
+
+                <a href="#artists" class="nav-link">Artists</a>
+
+                <a href="#favorites" class="nav-link">Favourites</a>
+
+            </div>
+
+            <div class="nav-actions">
+
+                <button class="icon-btn" id="searchToggle"
+                    aria-label="Focus song search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+
+                <button class="menu-btn" id="menuToggle"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- ================= HERO SECTION ================= -->
+
+        <section class="hero" id="home">
+
+            <div class="hero-overlay"></div>
+
+            <div class="container hero-content">
+
+                <span class="hero-label">
+                    <i class="fa-solid fa-headphones"></i>
+                    YOUR TELUGU MUSIC DESTINATION
+                </span>
+
+                <h1>
+                    Feel Every Beat.<br>
+                    Discover <span>Every Song.</span>
+                </h1>
+
+                <p>
+                    From timeless melodies to the latest hits,
+                    discover Telugu songs that match your mood.
+                </p>
+
+                <!-- Song Search -->
+
+                <form class="search-box" id="searchForm">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="search"
+                        id="songSearch"
+                        placeholder="Search songs, movies, singers..."
+                        aria-label="Search Telugu songs"
+                        autocomplete="off">
+
+                    <button type="submit">
+                        Search
+                    </button>
+
+                </form>
+
+                <div class="hero-stats">
+
+                    <div>
+                        <strong>Telugu</strong>
+                        <span>Music Collection</span>
+                    </div>
+
+                    <div>
+                        <strong>Every Mood</strong>
+                        <span>Every Moment</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= MOOD EXPLORATION ================= -->
+
+        <section class="section moods-section" id="moods">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">MUSIC FOR EVERY FEELING</span>
+
+                        <h2>Explore by <span>Mood</span></h2>
+
+                        <p>What are you feeling today?</p>
+                    </div>
+
+                </div>
+
+                <div class="mood-grid" id="moodGrid">
+
+                    <button class="mood-card" data-mood="Love">
+                        <span class="mood-icon">❤️</span>
+                        <span class="mood-name">Love</span>
+                    </button>
+
+                    <button class="mood-card" data-mood="Happy">
+                        <span class="mood-icon">😊</span>
+                        <span class="mood-name">Happy</span>
+                    </button>
+
+                    <button class="mood-card" data-mood="Sad">
+                        <span class="mood-icon">🥺</span>
+                        <span class="mood-name">Sad</span>
+                    </button>
+
+                    <button class="mood-card" data-mood="Energetic">
+                        <span class="mood-icon">🔥</span>
+                        <span class="mood-name">Energetic</span>
+                    </button>
+
+                    <button class="mood-card" data-mood="Romantic">
+                        <span class="mood-icon">🌹</span>
+                        <span class="mood-name">Romantic</span>
+                    </button>
+
+                    <button class="mood-card" data-mood="Relax">
+                        <span class="mood-icon">🌙</span>
+                        <span class="mood-name">Relax</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= TRENDING SONGS ================= -->
+
+        <section class="section" id="trending">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">POPULAR RIGHT NOW</span>
+
+                        <h2>Trending <span>Songs</span></h2>
+
+                        <p>Songs worth adding to your playlist.</p>
+                    </div>
+
+                    <a href="#trending" class="view-all">
+                        View All
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+                <div class="song-grid" id="trendingSongs">
+
+                    <p class="loading-message">
+                        Songs will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= POPULAR MOVIES ================= -->
+
+        <section class="section movies-section" id="movies">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">CINEMA AND MUSIC</span>
+
+                        <h2>Popular <span>Movies</span></h2>
+
+                        <p>Discover memorable Telugu movie soundtracks.</p>
+                    </div>
+
+                    <a href="#movies" class="view-all">
+                        View All
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+                <div class="movie-grid" id="movieGrid">
+
+                    <p class="loading-message">
+                        Movie collections will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= SINGERS ================= -->
+
+        <section class="section" id="artists">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">THE VOICES WE LOVE</span>
+
+                        <h2>Popular <span>Singers</span></h2>
+
+                        <p>Explore songs from your favourite voices.</p>
+                    </div>
+
+                </div>
+
+                <div class="artist-grid" id="singerGrid">
+
+                    <p class="loading-message">
+                        Singer collections will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= MUSIC DIRECTORS ================= -->
+
+        <section class="section directors-section" id="directors">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">THE MUSICAL MINDS</span>
+
+                        <h2>Music <span>Directors</span></h2>
+
+                        <p>Discover compositions from talented music directors.</p>
+                    </div>
+
+                </div>
+
+                <div class="director-grid" id="directorGrid">
+
+                    <p class="loading-message">
+                        Music director collections will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= RECOMMENDED SONGS ================= -->
+
+        <section class="section recommendations-section" id="recommendations">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">SELECTED FOR YOU</span>
+
+                        <h2>Recommended <span>Songs</span></h2>
+
+                        <p>Find something new to listen to.</p>
+                    </div>
+
+                    <button class="surprise-btn" id="surpriseBtn">
+                        <i class="fa-solid fa-shuffle"></i>
+                        Surprise Me
+                    </button>
+
+                </div>
+
+                <div class="song-grid" id="recommendedSongs">
+
+                    <p class="loading-message">
+                        Your song recommendations will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FAVOURITES ================= -->
+
+        <section class="section favorites-section" id="favorites">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">YOUR MUSIC COLLECTION</span>
+
+                        <h2>My <span>Favourites</span></h2>
+
+                        <p>Your personally saved Telugu songs.</p>
+                    </div>
+
+                </div>
+
+                <div class="song-grid" id="favoriteSongs">
+
+                    <p class="empty-message">
+                        <i class="fa-regular fa-heart"></i>
+                        Your favourite songs will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PLAYLISTS ================= -->
+
+        <section class="section playlists-section" id="playlists">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">YOUR PERSONAL COLLECTION</span>
+
+                        <h2>My <span>Playlists</span></h2>
+
+                        <p>Create and organize your favourite music collections.</p>
+                    </div>
+
+                    <button class="create-playlist-btn" id="createPlaylistBtn">
+                        <i class="fa-solid fa-plus"></i>
+                        Create Playlist
+                    </button>
+
+                </div>
+
+                <div class="playlist-grid" id="playlistGrid">
+
+                    <p class="empty-message">
+                        <i class="fa-solid fa-compact-disc"></i>
+                        Your playlists will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- ================= MUSIC PLAYER ================= -->
+
+    <section class="music-player" id="musicPlayer" aria-label="Music player">
+
+        <div class="player-song-info">
+
+            <div class="player-artwork">
+                <i class="fa-solid fa-music"></i>
+            </div>
+
+            <div class="player-details">
+                <strong id="playerSongTitle">Select a Song</strong>
+                <span id="playerSongArtist">ManaBeats</span>
+            </div>
+
+        </div>
+
+        <div class="player-controls">
+
+            <button class="player-btn" id="previousBtn"
+                aria-label="Previous song">
+                <i class="fa-solid fa-backward-step"></i>
+            </button>
+
+            <button class="player-btn play-btn" id="playPauseBtn"
+                aria-label="Play or pause">
+                <i class="fa-solid fa-play"></i>
+            </button>
+
+            <button class="player-btn" id="nextBtn"
+                aria-label="Next song">
+                <i class="fa-solid fa-forward-step"></i>
+            </button>
+
+        </div>
+
+        <div class="player-progress">
+
+            <span id="currentTime">0:00</span>
+
+            <input type="range" id="progressBar"
+                min="0" max="100" value="0"
+                aria-label="Song progress">
+
+            <span id="duration">0:00</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="footer">
+
+        <div class="container">
+
+            <a href="#home" class="logo footer-logo">
+                <span class="logo-icon">
+                    <i class="fa-solid fa-music"></i>
+                </span>
+                Mana<span>Beats</span>
+            </a>
+
+            <p>
+                Feel Every Beat. Discover Every Song.
+                Your destination for Telugu music discovery.
+            </p>
+
+            <div class="footer-links">
+
+                <a href="#home">Home</a>
+                <a href="#moods">Moods</a>
+                <a href="#trending">Trending</a>
+                <a href="#artists">Artists</a>
+                <a href="#favorites">Favourites</a>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <p>
+                    &copy; <span id="currentYear">2026</span>
+                    ManaBeats. All Rights Reserved.
+                </p>
+
+                <p>
+                    Made with <span class="heart">♥</span>
+                    for Music Lovers.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Main JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
