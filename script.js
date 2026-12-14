@@ -1,15 +1,44 @@
 
-/* =========================================================
+/* ============================================================
    MANABEATS — TELUGU MUSIC DISCOVERY PLATFORM
-   Consolidated JavaScript
-   Stages 01–06
-   HTML + CSS + JavaScript + Local JSON + Local Storage
-========================================================= */
+   Final Consolidated JavaScript
+   ============================================================
+
+   FEATURES
+   1. Mobile navigation
+   2. Song database loading
+   3. Song search
+   4. Mood-based recommendations
+   5. Trending songs
+   6. Movie discovery
+   7. Singer discovery
+   8. Music director discovery
+   9. Favourites with Local Storage
+   10. Playlist creation and management
+   11. HTML audio player
+   12. Previous / Next / Play / Pause / Seek
+   13. Surprise Me
+   14. Responsive interaction support
+
+   REQUIRED FILE:
+   songs.json (repository root)
+   ============================================================ */
 
 
-/* =========================================================
-   1. DOM ELEMENTS
-========================================================= */
+/* ============================================================
+   1. CONFIGURATION
+   ============================================================ */
+
+const CONFIG = {
+    databaseURL: "./songs.json",
+    trendingLimit: 6,
+    recommendationLimit: 6
+};
+
+
+/* ============================================================
+   2. DOM ELEMENTS
+   ============================================================ */
 
 const elements = {
     menuToggle: document.getElementById("menuToggle"),
@@ -22,12 +51,12 @@ const elements = {
     moodGrid: document.getElementById("moodGrid"),
 
     trendingSongs: document.getElementById("trendingSongs"),
+    recommendedSongs: document.getElementById("recommendedSongs"),
+    favoriteSongs: document.getElementById("favoriteSongs"),
+
     movieGrid: document.getElementById("movieGrid"),
     singerGrid: document.getElementById("singerGrid"),
     directorGrid: document.getElementById("directorGrid"),
-
-    recommendedSongs: document.getElementById("recommendedSongs"),
-    favoriteSongs: document.getElementById("favoriteSongs"),
 
     surpriseBtn: document.getElementById("surpriseBtn"),
 
@@ -49,15 +78,9 @@ const elements = {
 };
 
 
-/* =========================================================
-   2. CONFIGURATION AND STORAGE KEYS
-========================================================= */
-
-const CONFIG = {
-    databaseURL: "./songs.json",
-    trendingLimit: 6,
-    defaultRecommendationLimit: 6
-};
+/* ============================================================
+   3. LOCAL STORAGE CONFIGURATION
+   ============================================================ */
 
 const STORAGE_KEYS = {
     mood: "manabeats_selected_mood",
@@ -66,21 +89,15 @@ const STORAGE_KEYS = {
 };
 
 
-/* =========================================================
-   3. LOCAL STORAGE
-========================================================= */
-
 function loadFromStorage(key, fallback) {
     try {
-        const storedValue = localStorage.getItem(key);
+        const value = localStorage.getItem(key);
 
-        if (storedValue === null) {
+        if (value === null) {
             return fallback;
         }
 
-        const parsedValue = JSON.parse(storedValue);
-
-        return parsedValue ?? fallback;
+        return JSON.parse(value) ?? fallback;
 
     } catch (error) {
         console.error("Local Storage read error:", error);
@@ -98,7 +115,7 @@ function saveToStorage(key, value) {
         console.error("Local Storage save error:", error);
 
         showNotification(
-            "Unable to save data. Check browser storage.",
+            "Unable to save data in this browser.",
             "error"
         );
 
@@ -107,39 +124,46 @@ function saveToStorage(key, value) {
 }
 
 
-/* =========================================================
+/* ============================================================
    4. APPLICATION STATE
-========================================================= */
+   ============================================================ */
 
 const state = {
     songs: [],
 
-    selectedMood: loadFromStorage(STORAGE_KEYS.mood, ""),
+    selectedMood: loadFromStorage(
+        STORAGE_KEYS.mood,
+        ""
+    ),
 
-    favorites: loadFromStorage(STORAGE_KEYS.favorites, []),
+    favorites: loadFromStorage(
+        STORAGE_KEYS.favorites,
+        []
+    ),
 
-    playlists: loadFromStorage(STORAGE_KEYS.playlists, []),
+    playlists: loadFromStorage(
+        STORAGE_KEYS.playlists,
+        []
+    ),
 
     currentSongIndex: -1,
-
     currentAudio: null,
-
     isPlaying: false,
 
     searchTerm: "",
-
     currentView: "trending",
-
     currentPlaylistId: null
 };
 
 
-/* =========================================================
+/* ============================================================
    5. NOTIFICATION SYSTEM
-========================================================= */
+   ============================================================ */
 
 function showNotification(message, type = "success") {
-    let notification = document.getElementById("manaNotification");
+    let notification = document.getElementById(
+        "manaNotification"
+    );
 
     if (!notification) {
         notification = document.createElement("div");
@@ -166,9 +190,9 @@ function showNotification(message, type = "success") {
 }
 
 
-/* =========================================================
-   6. HTML ESCAPING
-========================================================= */
+/* ============================================================
+   6. HTML ESCAPING AND SAFE URL HANDLING
+   ============================================================ */
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => {
@@ -185,9 +209,30 @@ function escapeHTML(value) {
 }
 
 
-/* =========================================================
-   7. CURRENT YEAR
-========================================================= */
+function safeMediaURL(value) {
+    if (!value) return "";
+
+    try {
+        const url = new URL(value, window.location.href);
+
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
+            return url.href;
+        }
+
+        return "";
+
+    } catch {
+        return "";
+    }
+}
+
+
+/* ============================================================
+   7. GENERAL UTILITIES
+   ============================================================ */
 
 function updateCurrentYear() {
     if (elements.currentYear) {
@@ -197,9 +242,28 @@ function updateCurrentYear() {
 }
 
 
-/* =========================================================
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        return "0:00";
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+
+    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+
+function getSongById(songId) {
+    return state.songs.find(
+        song => String(song.id) === String(songId)
+    );
+}
+
+
+/* ============================================================
    8. MOBILE NAVIGATION
-========================================================= */
+   ============================================================ */
 
 function closeMobileMenu() {
     if (!elements.navLinks || !elements.menuToggle) return;
@@ -261,9 +325,9 @@ if (elements.navLinks) {
 }
 
 
-/* =========================================================
-   9. SEARCH
-========================================================= */
+/* ============================================================
+   9. SEARCH FUNCTIONALITY
+   ============================================================ */
 
 if (elements.searchToggle && elements.songSearch) {
     elements.searchToggle.addEventListener("click", () => {
@@ -308,7 +372,7 @@ function performSearch(query) {
 
     if (!searchTerm) {
         showNotification(
-            "Please enter a song, movie or singer name.",
+            "Enter a song, movie or singer name.",
             "error"
         );
 
@@ -318,7 +382,7 @@ function performSearch(query) {
 
     if (!state.songs.length) {
         showNotification(
-            "Song database is not available.",
+            "Song catalogue is unavailable.",
             "error"
         );
         return;
@@ -329,7 +393,10 @@ function performSearch(query) {
 
     const results = searchSongs(searchTerm);
 
-    renderSongCollection(elements.trendingSongs, results);
+    renderSongCollection(
+        elements.trendingSongs,
+        results
+    );
 
     document.getElementById("trending")?.scrollIntoView({
         behavior: "smooth"
@@ -350,14 +417,39 @@ if (elements.searchForm && elements.songSearch) {
 }
 
 
-/* =========================================================
+/* ============================================================
    10. SONG DATABASE LOADER
-========================================================= */
+   ============================================================ */
+
+/*
+EXPECTED songs.json STRUCTURE:
+
+[
+    {
+        "id": 1,
+        "title": "Song Name",
+        "movie": "Movie Name",
+        "singer": "Singer Name",
+        "musicDirector": "Music Director",
+        "lyricist": "Lyricist Name",
+        "year": 2025,
+        "genre": "Melody",
+        "moods": ["Love", "Romantic"],
+        "cover": "https://example.com/cover.jpg",
+        "audioUrl": "https://example.com/audio.mp3",
+        "trending": true
+    }
+]
+
+cover and audioUrl are optional.
+Use legitimate image and audio URLs.
+*/
+
 
 function validateSong(song) {
-    return (
+    return Boolean(
         song &&
-        Number.isInteger(Number(song.id)) &&
+        song.id !== undefined &&
         String(song.title || "").trim() &&
         String(song.movie || "").trim() &&
         String(song.singer || "").trim() &&
@@ -383,23 +475,21 @@ async function loadSongDatabase() {
 
         if (!Array.isArray(data)) {
             throw new Error(
-                "songs.json must contain an array of songs."
+                "songs.json must contain an array."
             );
         }
 
         const validSongs = data.filter(validateSong);
 
-        const songIds = validSongs.map(song => String(song.id));
+        const ids = validSongs.map(song => String(song.id));
 
-        if (new Set(songIds).size !== songIds.length) {
-            throw new Error(
-                "Duplicate song IDs detected in songs.json."
-            );
+        if (new Set(ids).size !== ids.length) {
+            throw new Error("Duplicate song IDs detected.");
         }
 
         if (validSongs.length !== data.length) {
             console.warn(
-                `${data.length - validSongs.length} invalid song record(s) skipped.`
+                "Some invalid song records were skipped."
             );
         }
 
@@ -426,9 +516,16 @@ async function loadSongDatabase() {
 }
 
 
-/* =========================================================
-   11. SONG COLLECTION RENDERING
-========================================================= */
+/* ============================================================
+   11. SONG CARD RENDERING
+   ============================================================ */
+
+function isFavorite(songId) {
+    return state.favorites.some(
+        song => String(song.id) === String(songId)
+    );
+}
+
 
 function renderSongCollection(container, songs) {
     if (!container) return;
@@ -446,16 +543,18 @@ function renderSongCollection(container, songs) {
 
     container.innerHTML = songs.map(song => {
         const favorite = isFavorite(song.id);
+        const cover = safeMediaURL(song.cover);
 
-        const coverMarkup = song.cover
+        const coverMarkup = cover
             ? `
                 <img
                     class="song-cover"
-                    src="${escapeHTML(song.cover)}"
+                    src="${escapeHTML(cover)}"
                     alt="${escapeHTML(song.title)}"
                     loading="lazy"
                     onerror="this.style.display='none';this.nextElementSibling.hidden=false;"
                 >
+
                 <div class="song-cover song-cover-placeholder" hidden>
                     <i class="fa-solid fa-music"></i>
                 </div>
@@ -467,7 +566,9 @@ function renderSongCollection(container, songs) {
             `;
 
         return `
-            <article class="song-card" data-song-id="${escapeHTML(song.id)}">
+            <article
+                class="song-card"
+                data-song-id="${escapeHTML(song.id)}">
 
                 ${coverMarkup}
 
@@ -504,7 +605,7 @@ function renderSongCollection(container, songs) {
                             type="button"
                             data-action="favorite"
                             data-song-id="${escapeHTML(song.id)}"
-                            aria-label="Toggle favourite for ${escapeHTML(song.title)}">
+                            aria-label="Toggle favourite">
 
                             <i class="fa-solid fa-heart"></i>
 
@@ -515,7 +616,7 @@ function renderSongCollection(container, songs) {
                             type="button"
                             data-action="add-to-playlist"
                             data-song-id="${escapeHTML(song.id)}"
-                            aria-label="Add ${escapeHTML(song.title)} to a playlist"
+                            aria-label="Add song to playlist"
                             title="Add to playlist">
 
                             <i class="fa-solid fa-plus"></i>
@@ -525,25 +626,23 @@ function renderSongCollection(container, songs) {
                     </div>
 
                 </div>
-
             </article>
         `;
     }).join("");
 }
 
 
-/* =========================================================
+/* ============================================================
    12. TRENDING SONGS
-========================================================= */
+   ============================================================ */
 
 function getTrendingSongs() {
-    const markedTrending = state.songs.filter(
+    const trending = state.songs.filter(
         song => song.trending === true
     );
 
-    // Use the first six records until songs are marked trending.
-    return markedTrending.length
-        ? markedTrending
+    return trending.length
+        ? trending.slice(0, CONFIG.trendingLimit)
         : state.songs.slice(0, CONFIG.trendingLimit);
 }
 
@@ -558,9 +657,9 @@ function renderTrendingSongs() {
 }
 
 
-/* =========================================================
+/* ============================================================
    13. MOOD SELECTION AND RECOMMENDATIONS
-========================================================= */
+   ============================================================ */
 
 function updateMoodButtons() {
     document.querySelectorAll(".mood-card").forEach(card => {
@@ -578,11 +677,11 @@ function updateMoodButtons() {
 
 
 function selectMood(mood) {
-    const moodExists = document.querySelector(
-        `.mood-card[data-mood="${CSS.escape(mood)}"]`
-    );
+    const validMood = Array.from(
+        document.querySelectorAll(".mood-card")
+    ).some(card => card.dataset.mood === mood);
 
-    if (!moodExists) return;
+    if (!validMood) return;
 
     const previousMood = state.selectedMood;
 
@@ -596,7 +695,9 @@ function selectMood(mood) {
     updateMoodButtons();
 
     const moodSongs = state.songs.filter(song =>
-        song.moods.includes(mood)
+        song.moods.some(
+            item => String(item).toLowerCase() === mood.toLowerCase()
+        )
     );
 
     state.currentView = "mood";
@@ -630,9 +731,9 @@ if (elements.moodGrid) {
 }
 
 
-/* =========================================================
+/* ============================================================
    14. MOVIE DISCOVERY
-========================================================= */
+   ============================================================ */
 
 function renderMovies() {
     if (!elements.movieGrid) return;
@@ -680,16 +781,15 @@ function renderMovies() {
                     </p>
 
                 </div>
-
             </button>
         `;
     }).join("");
 }
 
 
-/* =========================================================
+/* ============================================================
    15. SINGER DISCOVERY
-========================================================= */
+   ============================================================ */
 
 function getUniqueSingers() {
     const singers = state.songs.flatMap(song =>
@@ -735,9 +835,9 @@ function renderSingers() {
 }
 
 
-/* =========================================================
+/* ============================================================
    16. MUSIC DIRECTOR DISCOVERY
-========================================================= */
+   ============================================================ */
 
 function renderMusicDirectors() {
     if (!elements.directorGrid) return;
@@ -752,7 +852,9 @@ function renderMusicDirectors() {
 
     if (!directors.length) {
         elements.directorGrid.innerHTML = `
-            <p class="empty-message">No music directors available.</p>
+            <p class="empty-message">
+                No music directors available.
+            </p>
         `;
         return;
     }
@@ -777,9 +879,9 @@ function renderMusicDirectors() {
 }
 
 
-/* =========================================================
+/* ============================================================
    17. DISCOVERY FILTER EVENTS
-========================================================= */
+   ============================================================ */
 
 document.addEventListener("click", event => {
     const card = event.target.closest("[data-discovery-type]");
@@ -829,16 +931,9 @@ document.addEventListener("click", event => {
 });
 
 
-/* =========================================================
-   18. FAVOURITES
-========================================================= */
-
-function isFavorite(songId) {
-    return state.favorites.some(
-        song => String(song.id) === String(songId)
-    );
-}
-
+/* ============================================================
+   18. FAVOURITES MANAGEMENT
+   ============================================================ */
 
 function getFavoriteSongsFromDatabase() {
     const favoriteIds = state.favorites.map(
@@ -848,45 +943,6 @@ function getFavoriteSongsFromDatabase() {
     return state.songs.filter(song =>
         favoriteIds.includes(String(song.id))
     );
-}
-
-
-function toggleFavorite(songId) {
-    const song = state.songs.find(
-        item => String(item.id) === String(songId)
-    );
-
-    if (!song) {
-        showNotification("Song not found.", "error");
-        return;
-    }
-
-    const previousFavorites = [...state.favorites];
-
-    if (isFavorite(songId)) {
-        state.favorites = state.favorites.filter(
-            item => String(item.id) !== String(songId)
-        );
-
-        showNotification("Removed from favourites.");
-
-    } else {
-        state.favorites.push(song);
-
-        showNotification("Added to your favourites.");
-    }
-
-    if (!saveToStorage(STORAGE_KEYS.favorites, state.favorites)) {
-        state.favorites = previousFavorites;
-        return;
-    }
-
-    renderSongCollection(
-        elements.favoriteSongs,
-        getFavoriteSongsFromDatabase()
-    );
-
-    refreshRenderedCollections();
 }
 
 
@@ -914,21 +970,52 @@ function refreshRenderedCollections() {
         renderSongCollection(
             elements.recommendedSongs,
             state.songs.filter(song =>
-                song.moods.includes(state.selectedMood)
+                song.moods.some(
+                    mood => String(mood).toLowerCase() ===
+                        state.selectedMood.toLowerCase()
+                )
             )
         );
-    }
-
-    if (state.currentView === "discovery") {
-        // Discovery results are regenerated when the user selects
-        // another movie, singer or music director.
     }
 }
 
 
-/* =========================================================
+function toggleFavorite(songId) {
+    const song = getSongById(songId);
+
+    if (!song) {
+        showNotification("Song not found.", "error");
+        return;
+    }
+
+    const previousFavorites = [...state.favorites];
+
+    if (isFavorite(songId)) {
+        state.favorites = state.favorites.filter(
+            item => String(item.id) !== String(songId)
+        );
+
+        showNotification("Removed from favourites.");
+
+    } else {
+        state.favorites.push(song);
+
+        showNotification("Added to your favourites.");
+    }
+
+    if (!saveToStorage(STORAGE_KEYS.favorites, state.favorites)) {
+        state.favorites = previousFavorites;
+        return;
+    }
+
+    restoreFavorites();
+    refreshRenderedCollections();
+}
+
+
+/* ============================================================
    19. SONG CARD ACTION EVENTS
-========================================================= */
+   ============================================================ */
 
 document.addEventListener("click", event => {
     const button = event.target.closest("[data-action]");
@@ -937,8 +1024,22 @@ document.addEventListener("click", event => {
 
     const action = button.dataset.action;
     const songId = button.dataset.songId;
+    const playlistId = button.dataset.playlistId;
 
-    if (action === "delete-playlist") {
+    if (action === "delete-playlist" && playlistId) {
+        const confirmed = confirm(
+            "Are you sure you want to delete this playlist?"
+        );
+
+        if (confirmed) {
+            deletePlaylist(playlistId);
+        }
+
+        return;
+    }
+
+    if (action === "view-playlist" && playlistId) {
+        viewPlaylist(playlistId);
         return;
     }
 
@@ -958,21 +1059,9 @@ document.addEventListener("click", event => {
 });
 
 
-/* =========================================================
+/* ============================================================
    20. MUSIC PLAYER
-========================================================= */
-
-function formatTime(seconds) {
-    if (!Number.isFinite(seconds) || seconds < 0) {
-        return "0:00";
-    }
-
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = Math.floor(seconds % 60);
-
-    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
-
+   ============================================================ */
 
 function updatePlayButton(isPlaying) {
     if (!elements.playPauseBtn) return;
@@ -1037,20 +1126,21 @@ function playSong(index) {
 
     if (!song) return;
 
-    state.currentSongIndex = index;
+    const audioURL = safeMediaURL(song.audioUrl);
 
     if (state.currentAudio) {
         state.currentAudio.pause();
         state.currentAudio = null;
     }
 
+    state.currentSongIndex = index;
     state.isPlaying = false;
 
     updatePlayerSongInfo(song);
     updatePlayButton(false);
     resetPlayerProgress();
 
-    if (!song.audioUrl) {
+    if (!audioURL) {
         showNotification(
             "Audio source is not available for this song.",
             "error"
@@ -1058,7 +1148,7 @@ function playSong(index) {
         return;
     }
 
-    const audio = new Audio(song.audioUrl);
+    const audio = new Audio(audioURL);
 
     state.currentAudio = audio;
 
@@ -1081,12 +1171,13 @@ function playSong(index) {
                 formatTime(audio.currentTime);
         }
 
-        if (elements.progressBar && Number.isFinite(audio.duration)) {
-            const percentage = audio.duration > 0
-                ? (audio.currentTime / audio.duration) * 100
-                : 0;
-
-            elements.progressBar.value = percentage;
+        if (
+            elements.progressBar &&
+            Number.isFinite(audio.duration) &&
+            audio.duration > 0
+        ) {
+            elements.progressBar.value =
+                (audio.currentTime / audio.duration) * 100;
         }
     });
 
@@ -1110,7 +1201,6 @@ function playSong(index) {
 
             state.isPlaying = true;
             updatePlayButton(true);
-
         })
         .catch(error => {
             console.error("Audio playback error:", error);
@@ -1166,12 +1256,13 @@ function togglePlayback() {
 function findNextPlayableSong(startIndex, direction) {
     const total = state.songs.length;
 
-    for (let step = 1; step <= total; step++) {
-        const index = (
-            startIndex + direction * step + total
-        ) % total;
+    if (!total) return -1;
 
-        if (state.songs[index].audioUrl) {
+    for (let step = 1; step <= total; step++) {
+        const index =
+            (startIndex + direction * step + total) % total;
+
+        if (safeMediaURL(state.songs[index].audioUrl)) {
             return index;
         }
     }
@@ -1183,11 +1274,10 @@ function findNextPlayableSong(startIndex, direction) {
 function playNextSong() {
     if (!state.songs.length) return;
 
-    const start = state.currentSongIndex < 0
-        ? -1
-        : state.currentSongIndex;
-
-    const nextIndex = findNextPlayableSong(start, 1);
+    const nextIndex = findNextPlayableSong(
+        state.currentSongIndex,
+        1
+    );
 
     if (nextIndex === -1) {
         showNotification(
@@ -1204,11 +1294,10 @@ function playNextSong() {
 function playPreviousSong() {
     if (!state.songs.length) return;
 
-    const start = state.currentSongIndex < 0
-        ? 0
-        : state.currentSongIndex;
-
-    const previousIndex = findNextPlayableSong(start, -1);
+    const previousIndex = findNextPlayableSong(
+        state.currentSongIndex,
+        -1
+    );
 
     if (previousIndex === -1) {
         showNotification(
@@ -1246,15 +1335,17 @@ if (elements.previousBtn) {
 }
 
 
-/* =========================================================
+/* ============================================================
    21. PLAYER SEEKING
-========================================================= */
+   ============================================================ */
 
 if (elements.progressBar) {
     elements.progressBar.addEventListener("input", () => {
         const audio = state.currentAudio;
 
-        if (!audio || !Number.isFinite(audio.duration)) return;
+        if (!audio || !Number.isFinite(audio.duration)) {
+            return;
+        }
 
         const percentage = Number(elements.progressBar.value);
 
@@ -1264,9 +1355,9 @@ if (elements.progressBar) {
 }
 
 
-/* =========================================================
+/* ============================================================
    22. SURPRISE ME
-========================================================= */
+   ============================================================ */
 
 if (elements.surpriseBtn) {
     elements.surpriseBtn.addEventListener("click", () => {
@@ -1293,9 +1384,9 @@ if (elements.surpriseBtn) {
 }
 
 
-/* =========================================================
+/* ============================================================
    23. PLAYLIST MANAGEMENT
-========================================================= */
+   ============================================================ */
 
 function renderPlaylists() {
     if (!elements.playlistGrid) return;
@@ -1354,7 +1445,6 @@ function renderPlaylists() {
                     </button>
 
                 </div>
-
             </article>
         `;
     }).join("");
@@ -1421,7 +1511,7 @@ function deletePlaylist(playlistId) {
         return;
     }
 
-    if (state.currentPlaylistId === playlistId) {
+    if (String(state.currentPlaylistId) === String(playlistId)) {
         state.currentPlaylistId = null;
     }
 
@@ -1440,9 +1530,7 @@ function addSongToPlaylist(songId) {
         return;
     }
 
-    const song = state.songs.find(
-        item => String(item.id) === String(songId)
-    );
+    const song = getSongById(songId);
 
     if (!song) return;
 
@@ -1478,11 +1566,11 @@ function addSongToPlaylist(songId) {
         playlist.songIds = [];
     }
 
-    if (
-        playlist.songIds.some(
-            id => String(id) === String(songId)
-        )
-    ) {
+    const alreadyExists = playlist.songIds.some(
+        id => String(id) === String(songId)
+    );
+
+    if (alreadyExists) {
         showNotification(
             "This song is already in the playlist.",
             "error"
@@ -1545,66 +1633,9 @@ if (elements.createPlaylistBtn) {
 }
 
 
-document.addEventListener("click", event => {
-    const button = event.target.closest("[data-action]");
-
-    if (!button) return;
-
-    const action = button.dataset.action;
-    const playlistId = button.dataset.playlistId;
-
-    if (!playlistId) return;
-
-    if (action === "delete-playlist") {
-        const confirmed = confirm(
-            "Are you sure you want to delete this playlist?"
-        );
-
-        if (confirmed) {
-            deletePlaylist(playlistId);
-        }
-    }
-
-    if (action === "view-playlist") {
-        viewPlaylist(playlistId);
-    }
-});
-
-
-/* =========================================================
+/* ============================================================
    24. RESTORE SAVED SETTINGS
-========================================================= */
-
-function restoreSavedMood() {
-    if (
-        !state.selectedMood ||
-        !Array.isArray(state.songs)
-    ) {
-        return;
-    }
-
-    const moodExists = document.querySelector(
-        `.mood-card[data-mood="${CSS.escape(state.selectedMood)}"]`
-    );
-
-    if (!moodExists) {
-        state.selectedMood = "";
-        saveToStorage(STORAGE_KEYS.mood, "");
-        return;
-    }
-
-    updateMoodButtons();
-
-    const moodSongs = state.songs.filter(song =>
-        song.moods.includes(state.selectedMood)
-    );
-
-    renderSongCollection(
-        elements.recommendedSongs,
-        moodSongs
-    );
-}
-
+   ============================================================ */
 
 function normalizeSavedData() {
     if (!Array.isArray(state.favorites)) {
@@ -1630,9 +1661,45 @@ function normalizeSavedData() {
 }
 
 
-/* =========================================================
+function restoreSavedMood() {
+    if (!state.selectedMood) return;
+
+    const moodExists = Array.from(
+        document.querySelectorAll(".mood-card")
+    ).some(card =>
+        card.dataset.mood === state.selectedMood
+    );
+
+    if (!moodExists) {
+        state.selectedMood = "";
+
+        saveToStorage(
+            STORAGE_KEYS.mood,
+            ""
+        );
+
+        return;
+    }
+
+    updateMoodButtons();
+
+    const moodSongs = state.songs.filter(song =>
+        song.moods.some(
+            mood => String(mood).toLowerCase() ===
+                state.selectedMood.toLowerCase()
+        )
+    );
+
+    renderSongCollection(
+        elements.recommendedSongs,
+        moodSongs
+    );
+}
+
+
+/* ============================================================
    25. INITIAL DATABASE RENDERING
-========================================================= */
+   ============================================================ */
 
 function renderDatabaseSections() {
     renderTrendingSongs();
@@ -1648,7 +1715,7 @@ function renderDatabaseSections() {
             elements.recommendedSongs,
             state.songs.slice(
                 0,
-                CONFIG.defaultRecommendationLimit
+                CONFIG.recommendationLimit
             )
         );
     }
@@ -1661,9 +1728,9 @@ function renderDatabaseSections() {
 }
 
 
-/* =========================================================
+/* ============================================================
    26. APPLICATION INITIALIZATION
-========================================================= */
+   ============================================================ */
 
 async function initializeManaBeats() {
     updateCurrentYear();
@@ -1675,12 +1742,13 @@ async function initializeManaBeats() {
     const databaseLoaded = await loadSongDatabase();
 
     if (databaseLoaded) {
-        // Remove favourites that no longer exist in the database.
-        const existingFavoriteIds = state.favorites
-            .map(song => String(song.id));
+        // Restore only favourites that still exist in songs.json.
+        const favoriteIds = state.favorites.map(
+            song => String(song.id)
+        );
 
         state.favorites = state.songs.filter(song =>
-            existingFavoriteIds.includes(String(song.id))
+            favoriteIds.includes(String(song.id))
         );
 
         saveToStorage(
@@ -1688,7 +1756,7 @@ async function initializeManaBeats() {
             state.favorites
         );
 
-        // Remove song IDs that are no longer present.
+        // Remove invalid song IDs from playlists.
         const validSongIds = new Set(
             state.songs.map(song => String(song.id))
         );
@@ -1722,23 +1790,26 @@ async function initializeManaBeats() {
             []
         );
 
+        renderMovies();
+        renderSingers();
+        renderMusicDirectors();
         renderPlaylists();
     }
 
-    console.log("================================");
+    console.log("--------------------------------");
     console.log("ManaBeats initialized.");
     console.log("Database loaded:", databaseLoaded);
     console.log("Total songs:", state.songs.length);
     console.log("Selected mood:", state.selectedMood || "None");
     console.log("Favourites:", state.favorites.length);
     console.log("Playlists:", state.playlists.length);
-    console.log("================================");
+    console.log("--------------------------------");
 }
 
 
-/* =========================================================
+/* ============================================================
    27. START APPLICATION
-========================================================= */
+   ============================================================ */
 
 document.addEventListener(
     "DOMContentLoaded",
